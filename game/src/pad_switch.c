@@ -1,8 +1,10 @@
 /*
  * Switch pad: the MANHUNT_PAD_SCRIPT player when a script is configured
  * (sdmc:/switch/manhunt1_nx/manhunt.env), otherwise the real controller via
- * libnx, mapped to the Xbox pad. A and B follow their labels (Switch A = Xbox A,
- * the user's choice, 2026-11-05); X and Y are by position (Switch Y = Xbox X).
+ * libnx, mapped to the Xbox pad. By default the face buttons follow their labels
+ * (Switch A = Xbox A, Switch X = Xbox X). MANHUNT_BUTTON_LAYOUT=xbox maps them
+ * by position instead, as on an Xbox pad: Switch B (bottom) = Xbox A, A (right)
+ * = Xbox B, Y (left) = Xbox X, X (top) = Xbox Y (issue #24).
  *
  * The title polls XInputGetState once per game frame, and on the console the
  * CPU rasteriser runs at well under 1 frame per second, so a button tap
@@ -34,6 +36,7 @@ static ManhuntPad s_latched;           /* OR of every sample since the last game
 static int s_hold_polls = 1;           /* MANHUNT_PAD_HOLD_POLLS */
 static uint8_t s_hold_btn[16];         /* polls left to deliver, per wButtons bit */
 static uint8_t s_hold_an[8];           /* ... per analog button */
+static int s_xbox_layout;              /* MANHUNT_BUTTON_LAYOUT=xbox */
 
 static uint8_t analog(u64 held, u64 bit) { return (held & bit) ? 255 : 0; }
 
@@ -56,10 +59,17 @@ static void fill_from(PadState *p, ManhuntPad *out)
     if (h & HidNpadButton_Minus)  out->buttons |= MH_PAD_BACK;
     if (h & HidNpadButton_StickL) out->buttons |= MH_PAD_LTHUMB;
     if (h & HidNpadButton_StickR) out->buttons |= MH_PAD_RTHUMB;
-    out->analog[MH_A]     = analog(h, HidNpadButton_A);   /* by label: right */
-    out->analog[MH_B]     = analog(h, HidNpadButton_B);   /* by label: bottom */
-    out->analog[MH_X]     = analog(h, HidNpadButton_X);   /* by label: top */
-    out->analog[MH_Y]     = analog(h, HidNpadButton_Y);   /* by label: left */
+    if (s_xbox_layout) {
+        out->analog[MH_A] = analog(h, HidNpadButton_B);   /* by position: bottom */
+        out->analog[MH_B] = analog(h, HidNpadButton_A);   /* by position: right */
+        out->analog[MH_X] = analog(h, HidNpadButton_Y);   /* by position: left */
+        out->analog[MH_Y] = analog(h, HidNpadButton_X);   /* by position: top */
+    } else {
+        out->analog[MH_A] = analog(h, HidNpadButton_A);   /* by label: right */
+        out->analog[MH_B] = analog(h, HidNpadButton_B);   /* by label: bottom */
+        out->analog[MH_X] = analog(h, HidNpadButton_X);   /* by label: top */
+        out->analog[MH_Y] = analog(h, HidNpadButton_Y);   /* by label: left */
+    }
     out->analog[MH_BLACK] = analog(h, HidNpadButton_R);
     out->analog[MH_WHITE] = analog(h, HidNpadButton_L);
     out->analog[MH_LT]    = analog(h, HidNpadButton_ZL);
@@ -142,7 +152,10 @@ void manhunt_pad_sample(ManhuntPad *out)
     if (!s_pad_ready) {
         const char *e = getenv("MANHUNT_PAD_LATCH");
         const char *hp = getenv("MANHUNT_PAD_HOLD_POLLS");
+        const char *lay = getenv("MANHUNT_BUTTON_LAYOUT");
         s_latch_on = !(e && *e == '0');
+        s_xbox_layout = lay && strcmp(lay, "xbox") == 0;
+        printf("[MH-PAD] button layout: %s\n", s_xbox_layout ? "xbox (by position)" : "label");
         s_hold_polls = hp ? atoi(hp) : 1;
         if (s_hold_polls < 1) s_hold_polls = 1;
         if (s_hold_polls > 10) s_hold_polls = 10;

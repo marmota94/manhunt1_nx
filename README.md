@@ -144,6 +144,7 @@ Set these in `manhunt.env`, one per line.
 | `MANHUNT_LANGUAGE` | `english` | Console language the title reads: `english`, `japanese`, `german`, `french`, `spanish`, `italian`, or 1 to 6. Whether Manhunt switches its text and voices by this setting is UNVERIFIED |
 | `MANHUNT_GAMMA` | on | Applies the title's gamma ramp at present |
 | `MANHUNT_AMBIENT_LIGHT` | `-1` | Scene ambient for lit fixed-function geometry: `-1` keeps the title's, `0` to `1` replaces it with that grey (characters are not affected) |
+| `MANHUNT_BUTTON_LAYOUT` | `label` | `xbox` maps the face buttons by position, as on an Xbox pad: B is Xbox A, A is Xbox B, Y is Xbox X, X is Xbox Y. The default follows the labels |
 | `MANHUNT_DEVMENU` | off | `1` opens Rockstar's developer menu with L3+R3 |
 | `MANHUNT_FPS_OVERLAY` | off | `1` draws the frame rate on screen |
 | `MANHUNT_QUIT_COMBO` | on | Hold ZL + ZR + Plus + Minus for 1.5 s to leave the game; `0` turns it off. See below |
