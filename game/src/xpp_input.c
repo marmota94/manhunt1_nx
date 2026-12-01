@@ -231,11 +231,15 @@ void sub_002A01D2(void)
 
 /* XInputSetState(HANDLE, PXINPUT_FEEDBACK): asynchronous on the console. The
  * request is reported pending and its header already completed, so a title
- * polling dwStatus sees it finish. No rumble yet. */
+ * polling dwStatus sees it finish. XINPUT_RUMBLE follows the 66-byte header:
+ * the title writes its motor speeds at feedback + 0x42 and + 0x44 (0x0015F7EB:
+ * the feedback block at this + 0x60, the speeds at this + 0xA2 and + 0xA4). */
 void sub_002A0245(void)
 {
     uint32_t feedback = arg(1);
-    if (feedback)
+    if (feedback) {
+        manhunt_pad_rumble(MEM16(feedback + 0x42), MEM16(feedback + 0x44));
         MEM32(feedback + 0) = ERROR_SUCCESS;     /* XINPUT_FEEDBACK_HEADER.dwStatus */
+    }
     ret_stdcall(ERROR_IO_PENDING, 8);
 }

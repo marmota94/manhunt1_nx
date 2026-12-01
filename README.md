@@ -62,6 +62,7 @@ This code merged without the independent reviews the project had planned, by the
 ### Input, tools and tests
 
 - Pad latching so short taps reach the title, Switch-to-Xbox button mapping, and Rockstar's own developer menu on L3+R3 (`MANHUNT_DEVMENU=1`).
+- Rumble: the title's two Xbox motor speeds drive the controller's HD rumble, the heavy left motor as the low band (160 Hz) and the light right motor as the high band (320 Hz), handheld, on a Joy-Con pair or on a Pro Controller. Works on the console, handheld, by the owner's report (2026-12-01); Joy-Con pair and Pro Controller: UNVERIFIED.
 - An on-screen frame counter (`MANHUNT_FPS_OVERLAY=1`) and a frame-rate log (`RECOMP_FPS_LOG=1`).
 - Focused tests under `tests/` for the Horizon layer, renderer, audio, widescreen, SD layout and input. Several include negative controls that prove the test fails when the code is broken.
 
@@ -146,6 +147,7 @@ Set these in `manhunt.env`, one per line.
 | `MANHUNT_AMBIENT_LIGHT` | `-1` | Scene ambient for lit fixed-function geometry: `-1` keeps the title's, `0` to `1` replaces it with that grey (characters are not affected) |
 | `MANHUNT_DEVMENU` | off | `1` opens Rockstar's developer menu with L3+R3 |
 | `MANHUNT_FPS_OVERLAY` | off | `1` draws the frame rate on screen |
+| `MANHUNT_RUMBLE` | `100` | Rumble strength in percent of full; `0` turns rumble off |
 | `MANHUNT_QUIT_COMBO` | on | Hold ZL + ZR + Plus + Minus for 1.5 s to leave the game; `0` turns it off. See below |
 | `MANHUNT_QUIT_HOLD_MS` | 1500 | How long to hold the quit combo (500 or more) |
 | `MANHUNT_QUIT_MODE` | `restart` | How the quit combo ends the game: `restart`, `return` or `process` |

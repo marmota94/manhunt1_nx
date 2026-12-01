@@ -27,6 +27,10 @@ typedef struct {
  * Switch: the script when configured, otherwise the real controller. */
 void manhunt_pad_sample(ManhuntPad *out);
 
+/* Set the controller's rumble from the title's XINPUT_RUMBLE motor speeds
+ * (rumble.h). Switch: HD rumble on the player's controller; host: nothing. */
+void manhunt_pad_rumble(uint16_t left, uint16_t right);
+
 /* MANHUNT_PAD_SCRIPT player (pad_script.c): 1 if a script is configured. */
 int manhunt_pad_script(ManhuntPad *out);
 

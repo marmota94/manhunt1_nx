@@ -29,4 +29,33 @@ static inline u64 padGetButtons(PadState *p) { (void)p; return g_test_buttons; }
 static inline HidAnalogStickState padGetStickPos(PadState *p, int i) { (void)p; (void)i; HidAnalogStickState s = {0, 0}; return s; }
 static inline int padIsConnected(PadState *p) { (void)p; return 1; }
 static inline int padIsHandheld(PadState *p) { (void)p; return 1; }
+/* vibration: records what pad_switch.c sends */
+typedef uint32_t Result;
+#define R_SUCCEEDED(rc) ((rc) == 0)
+typedef enum { HidNpadIdType_No1 = 0, HidNpadIdType_Handheld = 0x20 } HidNpadIdType;
+typedef enum { HidNpadStyleTag_NpadFullKey = 1, HidNpadStyleTag_NpadHandheld = 2, HidNpadStyleTag_NpadJoyDual = 4 } HidNpadStyleTag;
+typedef struct { uint32_t type_value; } HidVibrationDeviceHandle;
+typedef struct { float amp_low, freq_low, amp_high, freq_high; } HidVibrationValue;
+/* weak: defined here so the tests that never rumble need not define them */
+__attribute__((weak)) volatile uint32_t g_test_style_handheld, g_test_style_no1;
+__attribute__((weak)) int g_test_vib_sends;
+__attribute__((weak)) HidVibrationValue g_test_vib_last;
+__attribute__((weak)) uint32_t g_test_vib_last_style;
+static inline Result hidInitializeVibrationDevices(HidVibrationDeviceHandle *h, int32_t n, HidNpadIdType id, HidNpadStyleTag style)
+{
+    for (int32_t i = 0; i < n; i++) h[i].type_value = (uint32_t)style | ((uint32_t)id << 8) | ((uint32_t)i << 16);
+    return 0;
+}
+static inline uint32_t hidGetNpadStyleSet(HidNpadIdType id)
+{
+    return id == HidNpadIdType_Handheld ? g_test_style_handheld : g_test_style_no1;
+}
+static inline Result hidSendVibrationValues(const HidVibrationDeviceHandle *h, const HidVibrationValue *v, int32_t n)
+{
+    (void)n;
+    g_test_vib_sends++;
+    g_test_vib_last = v[0];
+    g_test_vib_last_style = h[0].type_value & 0xFFu;
+    return 0;
+}
 #endif
