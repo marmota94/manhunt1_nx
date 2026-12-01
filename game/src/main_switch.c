@@ -1082,6 +1082,38 @@ static void config_init(void)
         fclose(f);
 }
 
+/* MANHUNT_LANGUAGE left unset: take the console's system language, so the title
+ * follows the Switch setting instead of falling back to English. The game's own
+ * EEPROM writes are not kept (ExSaveNonVolatileSetting), so this is the only
+ * language source that survives a restart. Languages the Xbox has no value for
+ * stay English. */
+static void language_from_system(void)
+{
+    const char *e = getenv("MANHUNT_LANGUAGE");
+    u64 code = 0;
+    SetLanguage lang;
+    const char *name = "english";
+    if (e && *e)
+        return;
+    if (R_FAILED(setInitialize()))
+        return;
+    if (R_SUCCEEDED(setGetSystemLanguage(&code)) && R_SUCCEEDED(setMakeLanguage(code, &lang))) {
+        switch (lang) {
+        case SetLanguage_JA:    name = "japanese"; break;
+        case SetLanguage_DE:    name = "german";   break;
+        case SetLanguage_FR:
+        case SetLanguage_FRCA:  name = "french";   break;
+        case SetLanguage_ES:
+        case SetLanguage_ES419: name = "spanish";  break;
+        case SetLanguage_IT:    name = "italian";  break;
+        default:                break;
+        }
+        setenv("MANHUNT_LANGUAGE", name, 1);
+        printf("[MH-BOOT] system language %d: MANHUNT_LANGUAGE=%s\n", (int)lang, name);
+    }
+    setExit();
+}
+
 static void *load_file(const char *path, size_t *size)
 {
     FILE *f = fopen(path, "rb");
@@ -1205,6 +1237,7 @@ int main(int argc, char **argv)
         s_nx_sock = nxlinkStdio();        /* started by "nxlink -s": keep its stream */
     tcp_log_connect();
     log_file_init();
+    language_from_system();   /* after the logs open, so its line reaches them */
     wd_register("main");
     wd_start();
     on_exit(on_exit_cb, NULL);
