@@ -6,7 +6,7 @@ This repository contains **no game data**. You need your own lawfully obtained c
 
 ## Status
 
-Playable on a physical Switch, tested on one console. Current release: **v1.0.0** (see [Releases](https://github.com/marmota94/manhunt1_nx/releases)).
+Playable on a physical Switch, tested on one console. Current release: **v1.1.0** (see [Releases](https://github.com/marmota94/manhunt1_nx/releases)).
 
 | Area | State |
 |---|---|
@@ -114,7 +114,6 @@ RECOMP_SPAN_4G=1
 MANHUNT_GPU_BACKEND=2
 MANHUNT_AUDIO_APU=1
 MANHUNT_WIDESCREEN=1
-MANHUNT_LANGUAGE=spanish
 MANHUNT_AMBIENT_LIGHT=-1
 ```
 
@@ -141,10 +140,11 @@ Set these in `manhunt.env`, one per line.
 | `MANHUNT_AUDIO_APU` | off | `1` starts the audio emulator |
 | `MANHUNT_AUDIO_FRAMES` | 2048 on Switch | SDL period, 256 to 2048, powers of two |
 | `MANHUNT_WIDESCREEN` | off | `1` for 16:9; needs `MANHUNT_GPU_BACKEND=2` |
-| `MANHUNT_LANGUAGE` | `english` | Console language the title reads: `english`, `japanese`, `german`, `french`, `spanish`, `italian`, or 1 to 6. Whether Manhunt switches its text and voices by this setting is UNVERIFIED |
+| `MANHUNT_LANGUAGE` | Switch system language | Console language the title reads (unset: the Switch system language; languages the Xbox lacks become English): `english`, `japanese`, `german`, `french`, `spanish`, `italian`, or 1 to 6. Whether Manhunt switches its text and voices by this setting is UNVERIFIED |
 | `MANHUNT_GAMMA` | on | Applies the title's gamma ramp at present |
 | `MANHUNT_AMBIENT_LIGHT` | `-1` | Scene ambient for lit fixed-function geometry: `-1` keeps the title's, `0` to `1` replaces it with that grey (characters are not affected) |
 | `MANHUNT_DEVMENU` | off | `1` opens Rockstar's developer menu with L3+R3 |
+| `MANHUNT_BUTTON_LAYOUT` | `label` | `xbox` maps the face buttons by position, as on an Xbox pad: B is Xbox A, A is Xbox B, Y is Xbox X, X is Xbox Y. The default follows the labels |
 | `MANHUNT_FPS_OVERLAY` | off | `1` draws the frame rate on screen |
 | `MANHUNT_QUIT_COMBO` | on | Hold ZL + ZR + Plus + Minus for 1.5 s to leave the game; `0` turns it off. See below |
 | `MANHUNT_QUIT_HOLD_MS` | 1500 | How long to hold the quit combo (500 or more) |
