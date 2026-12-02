@@ -20,6 +20,7 @@ Playable on a physical Switch, tested on one console. Current release: **v1.1.0*
 | Returning from a level to the main menu | Works on the console with v0.3.0: two returns in one session (Jury Turf, then Zoo) on 2026-11-20, no refused contiguous-memory requests, peak use 31.4 of 64 MB. The crash reported on 2026-11-10 was not reproduced; `MANHUNT_CONTIG_TRACE=1` logs what is needed if it comes back |
 | Seeing through walls with the camera close to them | Fix in place (unclamped clip depth), not yet proven on the console. `MANHUNT_GL_CLIP_CLAMP=alt` compares both forms in one run |
 | Stealth, executions, AI, combat | Played in those scenes, by the owner's report; no fault reported |
+| Escorts (buddy follow and wait) | Scene 9, Drunk Driving: the tramp's rescue fires and he follows and waits on the Y command, on the console (2026-12-02, #22). Scene 15's journalist uses the same buddy code: UNVERIFIED |
 | Saving and loading | Works on the console: used across those scenes, by the owner's report (2026-11-20) |
 | Stability | More than an hour of play with no crash, by the owner's report. Scenes after the first five and the end of the game: UNVERIFIED |
 
@@ -163,6 +164,9 @@ Diagnostic settings, for test runs only:
 | `MANHUNT_CONTIG_TRACE` | off | `1` logs contiguous-memory blocks of 64 KB or more with the guest caller, and an arena summary every 10 s and at each refused request |
 | `MANHUNT_PAD_SCRIPT` | off | Scripted pad input, `<ms>:<button>[+<button>][:<hold_ms>],...` (`game/src/pad_script.c`) |
 | `MANHUNT_AUTO_EXIT_SECS` | off | Ends the run after N seconds |
+| `MANHUNT_SCRIPT_TRACE` | off | Logs level-script native commands with their arguments and results: `1` for all, or comma-separated words that the command name or a string argument must contain (`Trigger,Buddy,Tramp`). Repeated identical calls are folded into one line |
+
+The CMake option `MANHUNT_CALL_EDGES=ON` makes an investigation build that logs each new call between lifted functions in chosen address ranges (`game/src/call_edges.c`). It found the buddy update that was missing from the lifted code.
 
 **Quitting.** Hold ZL + ZR + Plus + Minus for 1.5 seconds. The aim is to leave the game and land back in Sphaira instead of ending the whole takeover session, as HOME then Close Software does, which also takes Sphaira's FTP and netloader away. `MANHUNT_QUIT_MODE` picks the method: `restart` (default) restarts the program, which under the homebrew loader's title takeover reloads the menu; `return` exits the way a normal homebrew app does; `process` ends the process and returns to the Home menu. Which of them lands in Sphaira is UNVERIFIED on the console. Each step is logged as `[MH-EXIT]`.
 

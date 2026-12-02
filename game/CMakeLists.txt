@@ -64,6 +64,7 @@ if(NINTENDO_SWITCH)
         src/d3d_tiled_lock.c
         src/widescreen.c
         src/transform_trace.c
+        src/script_trace.c
         src/script_slice.c
         src/movie_trace.c
         src/nv2a_deko3d.c
@@ -97,6 +98,8 @@ if(NINTENDO_SWITCH)
     target_link_options(manhunt PRIVATE -Wl,--wrap=sub_001E80A0)
     # MANHUNT_TRANSFORM_TRACE: first invalid SetTransform source (src/transform_trace.c).
     target_link_options(manhunt PRIVATE -Wl,--wrap=sub_0028DA30)
+    # MANHUNT_SCRIPT_TRACE: level script native commands (src/script_trace.c).
+    target_link_options(manhunt PRIVATE -Wl,--wrap=sub_00190BD0 -Wl,--wrap=sub_00194BD0 -Wl,--wrap=sub_001977C0)
     # MANHUNT_SCRIPT_SLICE_US: longer per-frame script time slice (src/script_slice.c).
     target_link_options(manhunt PRIVATE -Wl,--wrap=sub_0019F6E0)
     set_source_files_properties(${MANHUNT_RUNTIME_SOURCES} PROPERTIES COMPILE_OPTIONS "-O2;-w")
@@ -157,5 +160,11 @@ option(MANHUNT_CALL_PROFILE "sample lifted call stacks and print the hottest fun
 if(MANHUNT_CALL_PROFILE)
     set_property(SOURCE ${MANHUNT_GEN_SOURCES} APPEND PROPERTY COMPILE_DEFINITIONS RECOMP_CALL_PROFILE)
     target_sources(manhunt PRIVATE src/call_profile.c)
+endif()
+# Investigation builds only: log new call edges in chosen ranges (src/call_edges.c).
+option(MANHUNT_CALL_EDGES "log each new lifted call edge touching MANHUNT_CALL_EDGES_RANGES" OFF)
+if(MANHUNT_CALL_EDGES)
+    set_property(SOURCE ${MANHUNT_GEN_SOURCES} APPEND PROPERTY COMPILE_DEFINITIONS RECOMP_CALL_PROFILE)
+    target_sources(manhunt PRIVATE src/call_edges.c)
 endif()
 set_source_files_properties(${MANHUNT_GAME_SOURCES} PROPERTIES COMPILE_OPTIONS "-O2;-Wall")
