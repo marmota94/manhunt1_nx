@@ -6,7 +6,7 @@ This repository contains **no game data**. You need your own lawfully obtained c
 
 ## Status
 
-Playable on a physical Switch, tested on one console. Current release: **v1.1.0** (see [Releases](https://github.com/marmota94/manhunt1_nx/releases)).
+Playable on a physical Switch, tested on one console. Current release: **v1.2.0** (see [Releases](https://github.com/marmota94/manhunt1_nx/releases)).
 
 | Area | State |
 |---|---|
