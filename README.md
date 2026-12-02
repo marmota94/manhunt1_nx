@@ -151,6 +151,7 @@ Set these in `manhunt.env`, one per line.
 | `MANHUNT_QUIT_MODE` | `restart` | How the quit combo ends the game: `restart`, `return` or `process` |
 | `MANHUNT_LOG_FILE` | off | Path of a log file on the card |
 | `MANHUNT_SD_BASE` | `/switch/manhunt1_nx` | Application folder; `game/` is appended for game data |
+| `MANHUNT_SCRIPT_SLICE_US` | 2000 | Time in microseconds each level script may run per frame before it must wait for the next one. The title's own 100 is too short on the Switch: a script can stop in the middle of a line, and the Drunk Driving rescue then never fires. `0` keeps the title's |
 
 Diagnostic settings, for test runs only:
 
