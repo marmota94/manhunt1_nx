@@ -27,5 +27,18 @@
     ]
   },
   "why": "FIGHT-PERF-001: unresolved runtime ICALL target 0x0006F9E0, 100-200 times a second in the level's fights (console runs fight-a and perf, 2026-11-10); original pointer in a vtable at .rdata VA 0x002AB790. Entry follows jump-table bytes after sub_0006F800 (ends 0x0006F9BB) and NOP padding; bounded decode from push esi at 0x0006F9E0 through the tail jmp 0x0006D610 and pop esi; ret at 0x0006FA3A ends exclusively at 0x0006FA3B."
+},
+{
+  "split": {
+    "owner": "0x00075F00",
+    "owner_end": "0x0007604F",
+    "at": "0x00075FF0",
+    "owner_num_instructions": 68,
+    "num_instructions": 30,
+    "calls_to": [
+      "0x00070EB0", "0x00073390", "0x00073410", "0x00075F00", "0x00075440"
+    ]
+  },
+  "why": "TRAMP-FOLLOW-001: unresolved runtime ICALL target 0x00075FF0, over 1000 times per run once the Drunk Driving tramp is the player's buddy (console runs tramp-run5/6, 2026-12-02); original pointer at slot 9 of the cAI_ObjectiveBeBuddy vtable at .rdata VA 0x002ABAD8. Its update never ran, so the tramp ignored the buddy command (the player side toggled bit 0x20 at buddy+0x338 and fired OnBuddyBeingToldToStop). Entry follows the jump-table bytes of sub_00075F00 and NOP padding: push esi; mov esi,ecx at 0x00075FF0, bounded decode through the tail jmp [eax+0x24] and pop esi; ret at 0x0007604E ends exclusively at 0x0007604F, the old end of sub_00075F00."
 }
 ]
