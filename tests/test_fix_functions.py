@@ -57,6 +57,32 @@ class FunctionFixes(unittest.TestCase):
         self.assertEqual(result[0]["size"], 0x20)
         self.run_fix([self.fn(0x100, 0x107), self.fn(0x108, 0x120)], [fix], 1)
 
+    def test_split_missed_start(self):
+        result = self.run_fix([self.fn(0x100, 0x140), self.fn(0x140, 0x150)],
+                              [self.split(0x100, 0x140, 0x120)])
+        self.assertEqual([int(f["start"], 16) for f in result], [0x100, 0x120, 0x140])
+        owner, split = result[0], result[1]
+        self.assertEqual((owner["end"], owner["size"], owner["num_instructions"]),
+                         ("0x00000120", 0x20, 5))
+        self.assertEqual((split["end"], split["size"], split["name"], split["num_instructions"]),
+                         ("0x00000140", 0x20, "sub_00000120", 3))
+        self.assertEqual(split["calls_to"], ["0x00000100"])
+
+    def test_split_rejects_drift(self):
+        cases = (([self.fn(0x100, 0x13F)], self.split(0x100, 0x140, 0x120)),   # owner end moved
+                 ([self.fn(0x100, 0x140)], self.split(0x100, 0x140, 0x140)),   # start not inside
+                 ([self.fn(0x100, 0x140), self.fn(0x120, 0x130)],
+                  self.split(0x100, 0x140, 0x120)),                            # already a start
+                 ([self.fn(0x100, 0x140), self.fn(0x110, 0x118)],
+                  self.split(0x100, 0x140, 0x120)),                            # other start inside
+                 ([], self.split(0x100, 0x140, 0x120)))                        # no owner
+        for funcs, fix in cases:
+            with self.subTest(fix=fix):
+                self.run_fix(funcs, [fix], 1)
+        fix = self.split(0x100, 0x140, 0x120)
+        fix["split"]["num_instructions"] = 0
+        self.run_fix([self.fn(0x100, 0x140)], [fix], 1)
+
     @staticmethod
     def fn(start, end):
         return {"start": hex(start), "end": hex(end), "name": "synthetic"}
@@ -66,6 +92,13 @@ class FunctionFixes(unittest.TestCase):
         return {"add": {"start": hex(start), "end": hex(end), "section": ".text",
                         "num_instructions": 3, "calls_to": ["0x00000100"]},
                 "why": "synthetic measured entry"}
+
+    @staticmethod
+    def split(owner, owner_end, at):
+        return {"split": {"owner": hex(owner), "owner_end": hex(owner_end), "at": hex(at),
+                          "owner_num_instructions": 5, "num_instructions": 3,
+                          "calls_to": ["0x00000100"]},
+                "why": "synthetic missed start"}
 
 
 if __name__ == "__main__":
