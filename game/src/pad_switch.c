@@ -15,6 +15,9 @@
  * MANHUNT_PAD_HOLD_POLLS=N (default 1) keeps a latched tap "pressed" for N
  * consecutive polls, for a title whose menu needs a press to persist across
  * several (very slow) frames; with N=1 a tap is delivered on one poll only.
+ *
+ * Rumble: the title's XInputSetState motor speeds go to the controller's HD
+ * rumble (rumble.h); MANHUNT_RUMBLE=0 turns it off.
  */
 #include <pthread.h>
 #include <stdio.h>
@@ -26,6 +29,7 @@
 
 #include "pad.h"
 #include "quit_combo.h"
+#include "rumble.h"
 
 static PadState s_pad;                 /* configured on the first game poll */
 static int s_pad_ready;
@@ -197,4 +201,54 @@ void manhunt_pad_sample(ManhuntPad *out)
     }
     memset(&s_latched, 0, sizeof s_latched);
     mutexUnlock(&s_lock);
+}
+
+/* Vibration handles for the three ways player 1 can hold the controller. Each
+ * set is initialised on the title's first XInputSetState; a value goes to every
+ * set whose style is connected at that moment, so undocking or swapping
+ * controllers mid-game keeps working. A value equal to the last one is not
+ * resent (the title repeats its request every frame while a motor runs). */
+static const struct { HidNpadIdType id; HidNpadStyleTag style; const char *name; } s_vib_kind[3] = {
+    {HidNpadIdType_Handheld, HidNpadStyleTag_NpadHandheld, "handheld"},
+    {HidNpadIdType_No1, HidNpadStyleTag_NpadJoyDual, "joy-con pair"},
+    {HidNpadIdType_No1, HidNpadStyleTag_NpadFullKey, "pro controller"},
+};
+static HidVibrationDeviceHandle s_vib[3][2];
+static int s_vib_ok[3];
+static int s_rumble_pct = -1;          /* MANHUNT_RUMBLE; -1 until set up */
+static uint16_t s_rumble_last[2];
+static int s_rumble_logged;
+static Mutex s_rumble_lock;            /* the game thread and the quit path */
+
+void manhunt_pad_rumble(uint16_t left, uint16_t right)
+{
+    mutexLock(&s_rumble_lock);
+    if (s_rumble_pct < 0) {
+        s_rumble_pct = manhunt_rumble_percent(getenv("MANHUNT_RUMBLE"));
+        for (int i = 0; i < 3; i++) {
+            Result rc = hidInitializeVibrationDevices(s_vib[i], 2, s_vib_kind[i].id, s_vib_kind[i].style);
+            s_vib_ok[i] = R_SUCCEEDED(rc);
+            printf("[MH-PAD] rumble: %s handles rc=0x%x\n", s_vib_kind[i].name, (unsigned)rc);
+        }
+        printf("[MH-PAD] rumble: %d%%\n", s_rumble_pct);
+    }
+    if (s_rumble_pct > 0 && (left != s_rumble_last[0] || right != s_rumble_last[1])) {
+        ManhuntRumble m = manhunt_rumble_map(left, right, s_rumble_pct);
+        HidVibrationValue v[2];
+        v[0].amp_low = m.amp_low;
+        v[0].freq_low = m.freq_low;
+        v[0].amp_high = m.amp_high;
+        v[0].freq_high = m.freq_high;
+        v[1] = v[0];
+        for (int i = 0; i < 3; i++)
+            if (s_vib_ok[i] && (hidGetNpadStyleSet(s_vib_kind[i].id) & s_vib_kind[i].style))
+                hidSendVibrationValues(s_vib[i], v, 2);
+        if (s_rumble_logged < 40) {
+            s_rumble_logged++;
+            printf("[MH-PAD] rumble left=%u right=%u\n", left, right);
+        }
+        s_rumble_last[0] = left;
+        s_rumble_last[1] = right;
+    }
+    mutexUnlock(&s_rumble_lock);
 }

@@ -499,6 +499,7 @@ void manhunt_quit_request(void)
     if (__atomic_exchange_n(&entered, 1, __ATOMIC_SEQ_CST))
         return;
     exit_note("quit combo held, leaving the game", 0);
+    manhunt_pad_rumble(0, 0);             /* a motor left running would outlive the game */
     if (s_logfp)
         fsync(fileno(s_logfp));
     if (m && !strcmp(m, "process"))

@@ -160,4 +160,11 @@ void manhunt_pad_sample(ManhuntPad *out)
 {
     manhunt_pad_script(out);
 }
+
+/* Host: no controller to shake. */
+void manhunt_pad_rumble(uint16_t left, uint16_t right)
+{
+    (void)left;
+    (void)right;
+}
 #endif
